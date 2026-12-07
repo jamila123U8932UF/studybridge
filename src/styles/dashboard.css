@@ -1,0 +1,115 @@
+/* DASHBOARD PAGE */
+.dashboard-page {
+  width: 100%;
+}
+
+/* KPI CARDS GRID */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0 35px;
+}
+
+/* INDIVIDUAL KPI CARD */
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.kpi-title {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.kpi-value {
+  color: var(--color-text);
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.kpi-description {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* ANALYTICS SECTION */
+.dashboard-section {
+  margin-top: 30px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.section-heading p {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* CHARTS GRID */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.chart-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: 22px;
+  min-height: 220px;
+  box-shadow: var(--shadow-card);
+}
+
+.chart-card h3 {
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+.chart-placeholder {
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  border-radius: var(--radius-small);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* RESPONSIVE DASHBOARD */
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* CHART CONTAINER */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+.chart-note {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
