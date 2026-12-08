@@ -1,4 +1,5 @@
-
+import { supabase } from './js/supabase.js';
+import { getSession } from './js/auth.js';
 //This connects our JavaScript to the HTML element where the inter
 import './styles/main.css';
 //We imported the new renderLoginPage() function so main.js can display the login interface.
@@ -113,5 +114,17 @@ navigationLinks.forEach((link) => {
   });
 });
 
-// Display the dashboard when the application starts
-renderLoginPage();
+async function startApp() {
+  const session = await getSession();
+  if (session) {
+    renderPage('dashboard');
+  } else {
+    renderLoginPage();
+  }
+}
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN') renderPage('dashboard');
+  if (event === 'SIGNED_OUT') renderLoginPage();
+});
+
+startApp();
