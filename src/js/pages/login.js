@@ -1,3 +1,4 @@
+import { signIn } from '../auth.js';
 
 export function getLoginPage() {
   return `
@@ -51,16 +52,7 @@ export function getLoginPage() {
             <small class="field-error" id="password-error"></small>
           </div>
 
-          <div class="auth-options">
-            <label class="remember-option">
-              <input type="checkbox" id="remember-me" />
-              Remember me
-            </label>
-
-            <a href="#" id="forgot-password">Forgot password?</a>
-          </div>
-
-          <p id="login-message" class="form-message"></p>
+          <p id="login-message" class="form-message" role="status"></p>
 
           <button type="submit" id="login-submit" class="auth-submit">
             Sign in
@@ -70,7 +62,7 @@ export function getLoginPage() {
 
         <p class="auth-switch">
           Don't have an account?
-          <a href="#" id="go-to-register">Create an account</a>
+          <a href="#register" id="go-to-register">Create an account</a>
         </p>
 
       </div>
@@ -90,6 +82,7 @@ export function initializeLoginPage() {
   const loginMessage = document.querySelector('#login-message');
 
   const togglePassword = document.querySelector('#toggle-password');
+  const submitButton = document.querySelector('#login-submit');
 
   // Show or hide the password
   togglePassword.addEventListener('click', () => {
@@ -102,7 +95,7 @@ export function initializeLoginPage() {
   });
 
   // Validate and handle the login form
-  loginForm.addEventListener('submit', (event) => {
+  loginForm.addEventListener('submit', async (event) => {
 
     event.preventDefault();
 
@@ -120,7 +113,7 @@ export function initializeLoginPage() {
     if (!email) {
       emailError.textContent = 'Email is required.';
       isValid = false;
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    } else if (emailInput.validity.typeMismatch) {
       emailError.textContent = 'Please enter a valid email address.';
       isValid = false;
     }
@@ -136,8 +129,16 @@ export function initializeLoginPage() {
       return;
     }
 
-    // Backend authentication will be connected later
-    loginMessage.textContent =
-      'Your details are valid. Account verification is not connected yet.';
+    // Ask Supabase to verify the account
+    submitButton.disabled = true;
+
+    try {
+      await signIn(email, password);
+      // main.js displays the dashboard when Supabase reports SIGNED_IN.
+    } catch (error) {
+      loginMessage.textContent = error.message;
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 }

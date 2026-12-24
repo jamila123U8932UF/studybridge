@@ -1,14 +1,13 @@
 import { supabase } from './js/supabase.js';
-import { getSession } from './js/auth.js';
-//This connects our JavaScript to the HTML element where the inter
+import { getSession, signOut } from './js/auth.js';
 import './styles/main.css';
-//We imported the new renderLoginPage() function so main.js can display the login interface.
 import { renderPage, renderLoginPage } from './js/router.js';
 // Find the main application container in index.html
 const app = document.querySelector('#app');
 
-// Create the main application layout
-app.innerHTML = `
+// Create the application layout after authentication
+function showDashboard() {
+  app.innerHTML = `
   <div class="app-layout">
 
     <!-- SIDEBAR -->
@@ -66,6 +65,7 @@ app.innerHTML = `
         <div class="topbar-user">
           <span class="user-avatar">S</span>
           <span>Student</span>
+          <button type="button" id="logout-button" class="password-toggle">Sign out</button>
         </div>
       </header>
 
@@ -88,43 +88,60 @@ app.innerHTML = `
   </div>
 `;
 
-// Select all sidebar navigation links
-// Select all sidebar navigation links
-const navigationLinks = document.querySelectorAll('.nav-link');
+  // Select all sidebar navigation links
+  const navigationLinks = document.querySelectorAll('.nav-link');
 
-// Listen for clicks on each navigation link
-navigationLinks.forEach((link) => {
-  link.addEventListener('click', (event) => {
+  // Listen for clicks on each navigation link
+  navigationLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
 
-    // Prevent the default link behaviour
-    event.preventDefault();
+      // Prevent the default link behaviour
+      event.preventDefault();
 
-    // Get the selected page name
-    const pageName = link.dataset.page;
+      // Get the selected page name
+      const pageName = link.dataset.page;
 
-    // Display the selected page
-    renderPage(pageName);
+      // Display the selected page
+      renderPage(pageName);
 
-    // Update the active navigation link
-    navigationLinks.forEach((item) => {
-      item.classList.remove('active');
+      // Update the active navigation link
+      navigationLinks.forEach((item) => {
+        item.classList.remove('active');
+      });
+
+      link.classList.add('active');
     });
-
-    link.classList.add('active');
   });
-});
+
+  document.querySelector('#logout-button').addEventListener('click', async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  renderPage('dashboard');
+}
 
 async function startApp() {
   const session = await getSession();
   if (session) {
-    renderPage('dashboard');
+    if (!document.querySelector('.app-layout')) {
+      showDashboard();
+    }
   } else {
     renderLoginPage();
   }
 }
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_IN') renderPage('dashboard');
+  if (event === 'SIGNED_IN' && session && !document.querySelector('.app-layout')) {
+    showDashboard();
+  }
   if (event === 'SIGNED_OUT') renderLoginPage();
 });
 
-startApp();
+startApp().catch((error) => {
+  console.error(error);
+  renderLoginPage();
+});

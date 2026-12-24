@@ -153,3 +153,12 @@
     padding: 25px 20px;
   }
 }
+
+.form-message.success {
+  color: var(--color-success);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

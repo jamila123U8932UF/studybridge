@@ -10,6 +10,11 @@ import {
   initializeLoginPage
 } from './pages/login.js';
 
+import {
+  getRegisterPage,
+  initializeRegisterPage
+} from './pages/register.js';
+
 // Pages available inside the authenticated application
 const pages = {
   dashboard: {
@@ -77,7 +82,26 @@ export function renderLoginPage() {
   app.innerHTML = getLoginPage();
 
   initializeLoginPage();
+
+  document.querySelector('#go-to-register').addEventListener('click', (event) => {
+    event.preventDefault();
+    renderRegisterPage();
+  });
 }
+
+// Display the public registration page
+export function renderRegisterPage() {
+  destroyDashboardCharts();
+  const app = document.querySelector('#app');
+  app.innerHTML = getRegisterPage();
+  initializeRegisterPage();
+
+  document.querySelector('#go-to-login').addEventListener('click', (event) => {
+    event.preventDefault();
+    renderLoginPage();
+  });
+}
+
 // Display the selected authenticated page
 export function renderPage(pageName) {
   const page = pages[pageName];
